@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业名录 - 财税客户展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .form-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+        }
+        
+        .file-upload i {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: block;
+            margin: 20px auto 0;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .companies-section {
+            padding: 30px;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 2em;
+        }
+        
+        .companies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .company-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+            border: 1px solid #eee;
+        }
+        
+        .company-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .company-images {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .company-images img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .company-info {
+            padding: 20px;
+        }
+        
+        .company-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+        
+        .company-field {
+            margin-bottom: 8px;
+        }
+        
+        .company-field strong {
+            color: #555;
+            display: inline-block;
+            width: 100px;
+        }
+        
+        .projects {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .companies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>企业名录系统</h1>
+            <p>财税客户信息展示平台</p>
+        </header>
+        
+        <section class="form-section">
+            <h2 class="section-title">添加企业信息</h2>
+            <form id="companyForm">
+                <div class="form-group">
+                    <label for="companyName">公司名称 *</label>
+                    <input type="text" id="companyName" name="companyName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="businessScope">经营项目 *</label>
+                    <input type="text" id="businessScope" name="businessScope" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactPhone">联系电话</label>
+                    <input type="tel" id="contactPhone" name="contactPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mainProjects">主要项目案例 *</label>
+                    <textarea id="mainProjects" name="mainProjects" placeholder="请简要描述企业主要做过的项目..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>产品/项目图片</label>
+                    <div class="file-upload" id="fileUpload">
+                        <i>📷</i>
+                        <p>点击选择图片或拖拽图片到这里</p>
+                        <p class="small">支持JPG、PNG格式，最多5张图片</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                
+                <button type="submit" class="submit-btn">提交企业信息</button>
+            </form>
+        </section>
+        
+        <section class="companies-section">
+            <h2 class="section-title">企业名录展示</h2>
+            <div class="companies-grid" id="companiesList">
+                <!-- 企业信息将动态显示在这里 -->
+                <div class="no-data" id="noData">
+                    暂无企业信息，请添加第一家客户企业
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 存储企业数据（实际应用中应该使用后端数据库）
+        let companies = JSON.parse(localStorage.getItem('companies')) || [];
+        
+        // 文件上传相关变量
+        const fileInput = document.getElementById('imageInput');
+        const fileUpload = document.getElementById('fileUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        let selectedImages = [];
+        
+        // 点击上传区域触发文件选择
+        fileUpload.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // 拖拽上传功能
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#667eea';
+            fileUpload.style.background = '#f0f0f0';
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.style.borderColor = '#ddd';
+            fileUpload.style.background = '';
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.style.borderColor = '#ddd';
+            fileUpload.style.background = '';
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+        
+        // 处理文件选择
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+            }
+        });
+        
+        function handleFiles(files) {
+            // 限制最多5张图片
+            const remainingSlots = 5 - selectedImages.length;
+            if (remainingSlots <= 0) {
+                alert('最多只能上传5张图片');
+                return;
+            }
+            
+            const filesToAdd = Array.from(files).slice(0, remainingSlots);
+            
+            filesToAdd.forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    alert('请选择图片文件');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedImages.push({
+                        name: file.name,
+                        data: e.target.result
+                    });
+                    updateImagePreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function updateImagePreview() {
+            imagePreview.innerHTML = '';
+            
+            selectedImages.forEach((image, index) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                
+                const img = document.createElement('img');
+                img.src = image.data;
+                img.alt = '预览图片';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-image';
+                removeBtn.innerHTML = '×';
+                removeBtn.onclick = () => {
+                    selectedImages.splice(index, 1);
+                    updateImagePreview();
+                };
+                
+                previewItem.appendChild(img);
+                previewItem.appendChild(removeBtn);
+                imagePreview.appendChild(previewItem);
+            });
+        }
+        
+        // 表单提交处理
+        document.getElementById('companyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                id: Date.now(), // 使用时间戳作为ID
+                companyName: document.getElementById('companyName').value,
+                businessScope: document.getElementById('businessScope').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                mainProjects: document.getElementById('mainProjects').value,
+                images: [...selectedImages], // 复制图片数组
+                date: new Date().toLocaleDateString()
+            };
+            
+            // 添加到企业列表
+            companies.push(formData);
+            
+            // 保存到本地存储
+            localStorage.setItem('companies', JSON.stringify(companies));
+            
+            // 更新显示
+            displayCompanies();
+            
+            // 重置表单
+            this.reset();
+            selectedImages = [];
+            updateImagePreview();
+            
+            alert('企业信息提交成功！');
+        });
+        
+        // 显示企业列表
+        function displayCompanies() {
+            const companiesList = document.getElementById('companiesList');
+            const noData = document.getElementById('noData');
+            
+            if (companies.length === 0) {
+                noData.style.display = 'block';
+                companiesList.innerHTML = '';
+                companiesList.appendChild(noData);
+                return;
+            }
+            
+            noData.style.display = 'none';
+            
+            companiesList.innerHTML = companies.map(company => `
+                <div class="company-card">
+                    <div class="company-images">
+                        ${company.images && company.images.length > 0 ? 
+                          `<img src="${company.images[0].data}" alt="${company.companyName}">` : 
+                          `<div style="background:#eee;height:100%;display:flex;align-items:center;justify-content:center;color:#999;">暂无图片</div>`}
+                    </div>
+                    <div class="company-info">
+                        <div class="company-name">${company.companyName}</div>
+                        <div class="company-field">
+                            <strong>经营项目:</strong> ${company.businessScope}
+                        </div>
+                        <div class="company-field">
+                            <strong>联系电话:</strong> ${company.contactPhone || '未提供'}
+                        </div>
+                        <div class="company-field">
+                            <strong>添加时间:</strong> ${company.date}
+                        </div>
+                        <div class="projects">
+                            <strong>主要项目:</strong><br>
+                            ${company.mainProjects}
+                        </div>
+                        ${company.images && company.images.length > 1 ? 
+                          `<div style="margin-top:10px;font-size:0.9em;color:#666;">还有 ${company.images.length - 1} 张图片</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 初始显示
+        displayCompanies();
+    </script>
+</body>
+</html>
